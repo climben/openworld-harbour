@@ -51,6 +51,9 @@ export function createRenderer(canvas) {
   let lastDistrict = '';
   let districtSince = 0;
 
+  /** The last scene painted, so a resize can paint it again: resizing a canvas wipes it. */
+  let lastScene = null;
+
   function resize() {
     const ratio = window.devicePixelRatio || 1;
     view.width = window.innerWidth;
@@ -60,6 +63,7 @@ export function createRenderer(canvas) {
     canvas.style.width = view.width + 'px';
     canvas.style.height = view.height + 'px';
     view.scale = ratio;
+    if (lastScene) draw(lastScene.world, lastScene.camera, lastScene.screen, lastScene.ui);
   }
 
   function font(size, weight) {
@@ -127,7 +131,7 @@ export function createRenderer(canvas) {
    */
   function drawGroundTexture(id, style, camera) {
     const bounds = visibleBounds(camera);
-    const step = 68;
+    const step = 44;
     const x0 = Math.floor(bounds.x0 / step) * step;
     const y0 = Math.floor(bounds.y0 / step) * step;
     const size = step * camera.zoom;
@@ -137,7 +141,7 @@ export function createRenderer(canvas) {
         const p = worldToScreen(wx, wy, camera);
         if (id === 'pan') {
           if (n > 0.58) {
-            ctx.fillStyle = 'rgba(255,252,236,0.07)';
+            ctx.fillStyle = 'rgba(255,252,236,0.045)';
             ctx.fillRect(p.x, p.y, size * 0.9, Math.max(1, size * 0.16));
           }
           if (n > 0.9) {
@@ -146,7 +150,7 @@ export function createRenderer(canvas) {
           }
         } else if (id === 'grove') {
           if (n > 0.42) {
-            ctx.fillStyle = 'rgba(14,34,18,0.22)';
+            ctx.fillStyle = 'rgba(14,34,18,0.15)';
             ctx.beginPath();
             ctx.arc(p.x + size * 0.5, p.y + size * 0.5, size * 0.46, 0, Math.PI * 2);
             ctx.fill();
@@ -159,7 +163,7 @@ export function createRenderer(canvas) {
           }
         } else if (id === 'kiln') {
           if (n > 0.58) {
-            ctx.fillStyle = 'rgba(255,168,104,0.07)';
+            ctx.fillStyle = 'rgba(255,168,104,0.05)';
             ctx.fillRect(p.x, p.y, size * 0.8, size * 0.3);
           }
           if (n > 0.88) {
@@ -179,7 +183,7 @@ export function createRenderer(canvas) {
           }
         } else if (id === 'harbour') {
           if (n > 0.5) {
-            ctx.fillStyle = 'rgba(140,190,205,0.055)';
+            ctx.fillStyle = 'rgba(140,190,205,0.035)';
             ctx.fillRect(p.x, p.y, size * 0.85, size * 0.85);
           }
           if (n > 0.9) {
@@ -188,7 +192,7 @@ export function createRenderer(canvas) {
           }
         } else {
           if (n > 0.58) {
-            ctx.fillStyle = 'rgba(255,250,225,0.05)';
+            ctx.fillStyle = 'rgba(255,250,225,0.03)';
             ctx.fillRect(p.x, p.y, size * 0.7, size * 0.7);
           }
           if (n > 0.9) {
@@ -316,16 +320,22 @@ export function createRenderer(canvas) {
     // Shadow on the ground.
     ctx.fillStyle = PALETTE.shadow;
     ctx.fillRect(base.x + 4 * camera.zoom, base.y + 4 * camera.zoom, w, h);
-    // Walls: the front face of the block.
+    // The wall in shadow: the side of the block that faces the viewer.
     ctx.fillStyle = building.wall;
     ctx.fillRect(base.x, base.y + h - height, w, height);
-    // Roof.
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.fillRect(base.x, base.y + h - Math.max(1, 4 * camera.zoom), w, Math.max(1, 4 * camera.zoom));
+    // The roof.
     ctx.fillStyle = building.roof;
     ctx.fillRect(base.x, roofY, w, h);
-    // A darker edge on the roof and a lighter ledge, so the block has an edge.
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.fillRect(base.x, roofY + h - Math.max(1, 3 * camera.zoom), w, Math.max(1, 3 * camera.zoom));
-    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    // A ridge along the roof, so a roof is not a blank square.
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(base.x, roofY + h * 0.40, w, Math.max(1, 2 * camera.zoom));
+    // The eave catches the light.
+    ctx.fillStyle = 'rgba(255,244,214,0.16)';
+    ctx.fillRect(base.x, roofY, w, Math.max(1, 2 * camera.zoom));
+    ctx.fillRect(base.x, roofY, Math.max(1, 2 * camera.zoom), h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
     ctx.lineWidth = Math.max(0.6, camera.zoom);
     ctx.strokeRect(base.x, roofY, w, h);
     if (building.kind === 'kiln') {
@@ -739,6 +749,11 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.ellipse(-1 * z, -1.5 * z, 10.5 * z, 8.5 * z, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(8,12,16,0.75)';
+    ctx.lineWidth = 1.6 * z;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14 * z, 11.5 * z, 0, 0, Math.PI * 2);
+    ctx.stroke();
     // Shoulder bag.
     ctx.fillStyle = '#8a5a2c';
     ctx.fillRect(-12 * z, 3 * z, 9 * z, 8 * z);
@@ -969,13 +984,13 @@ export function createRenderer(canvas) {
     }
     ctx.stroke();
     // The town itself: every building as a mark on the map.
-    ctx.fillStyle = 'rgba(236,228,206,0.34)';
+    ctx.fillStyle = 'rgba(236,228,206,0.22)';
     for (const building of state.buildings) {
       const p = toMap(building.x, building.y);
       ctx.fillRect(p.x, p.y, Math.max(1, building.w * scale), Math.max(1, building.h * scale));
     }
     // Roads.
-    ctx.strokeStyle = 'rgba(226,214,186,0.38)';
+    ctx.strokeStyle = 'rgba(226,214,186,0.30)';
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     for (const [from, to] of ROAD_EDGES) {
@@ -1011,6 +1026,9 @@ export function createRenderer(canvas) {
       ctx.arc(lp.x, lp.y, 5.5, 0, Math.PI * 2);
       ctx.stroke();
     }
+    // A veil over the little map, so it reads as a map and not as a flag.
+    ctx.fillStyle = 'rgba(9,13,17,0.42)';
+    ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
     // The camera's view of the world.
     const bounds = visibleBounds(camera);
     const tl = toMap(bounds.x0, bounds.y0);
@@ -1205,6 +1223,7 @@ export function createRenderer(canvas) {
   // ---- the frame ----------------------------------------------------------
 
   function draw(world, camera, screen, ui) {
+    lastScene = { world, camera, screen, ui };
     const state = world.state;
     const time = state.time;
     ctx.setTransform(view.scale, 0, 0, view.scale, 0, 0);

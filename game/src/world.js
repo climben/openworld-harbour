@@ -181,8 +181,8 @@ export function createWorld(seed) {
           }
           continue;
         }
-        const w = rng.range(34, 76);
-        const h = rng.range(26, 58);
+        const w = rng.range(26, 62);
+        const h = rng.range(22, 46);
         const x = baseX + rng.range(4, Math.max(6, GEN.cell - w - 4));
         const y = baseY + rng.range(4, Math.max(6, GEN.cell - h - 4));
         const cx2 = x + w / 2;

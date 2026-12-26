@@ -53,13 +53,8 @@ function runShot(name) {
   function paint() {
     renderer.draw(world, camera, scene.screen, { showMap: scene.showMap });
     painted += 1;
-    if (painted < 3) requestAnimationFrame(paint);
-    else {
-      window.__shotReady = true;
-      status.textContent = 'DIAG painted=' + painted + ' canvas=' + canvas.width + 'x' + canvas.height +
-        ' inner=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio +
-        ' zoom=' + camera.zoom + ' camx=' + camera.x + ' camy=' + camera.y;
-    }
+    if (painted < 4) requestAnimationFrame(paint);
+    else window.__shotReady = true;
   }
   requestAnimationFrame(paint);
 }

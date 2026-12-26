@@ -31,9 +31,9 @@ export const PALETTE = {
   road: '#8f8a78',
   roadEdge: '#605c50',
   roadDash: '#d2c9aa',
-  water: '#17323f',
-  waterDeep: '#0f232e',
-  waterLine: '#2b6076',
+  water: '#16303c',
+  waterDeep: '#0e202a',
+  waterLine: '#275666',
   shadow: 'rgba(0,0,0,0.32)',
 };
 
@@ -58,12 +58,12 @@ export const DISTRICTS = [
 ];
 
 export const DISTRICT_STYLE = {
-  harbour: { ground: '#33474e', wall: '#3d5560', roof: '#628795', accent: '#7fabb7', density: 0.44, hMin: 22, hMax: 58, kinds: ['warehouse', 'house', 'shed', 'crane'] },
-  kiln: { ground: '#4b3b31', wall: '#5b473b', roof: '#8c5d43', accent: '#cb7c4c', density: 0.42, hMin: 26, hMax: 68, kinds: ['kiln', 'house', 'stack', 'house'] },
-  pan: { ground: '#57584f', wall: '#606157', roof: '#9c9e8c', accent: '#dbd4ba', density: 0.20, hMin: 16, hMax: 44, kinds: ['tank', 'house', 'store'] },
-  grove: { ground: '#304634', wall: '#364a30', roof: '#4e6d44', accent: '#78ac64', density: 0.27, hMin: 14, hMax: 34, kinds: ['cottage', 'cottage', 'glass'] },
-  cairn: { ground: '#3b3848', wall: '#423e53', roof: '#605a7a', accent: '#948cb8', density: 0.24, hMin: 18, hMax: 50, kinds: ['house', 'house', 'rockhouse'] },
-  lowfield: { ground: '#46443a', wall: '#4d4b40', roof: '#7f7b64', accent: '#aba374', density: 0.28, hMin: 14, hMax: 30, kinds: ['house', 'shed'] },
+  harbour: { ground: '#33474e', wall: '#25363e', roof: '#6b93a2', accent: '#7fabb7', density: 0.46, hMin: 26, hMax: 66, kinds: ['warehouse', 'house', 'shed', 'crane'] },
+  kiln: { ground: '#4b3b31', wall: '#3a2c23', roof: '#9a6446', accent: '#cb7c4c', density: 0.44, hMin: 30, hMax: 80, kinds: ['kiln', 'house', 'stack', 'house'] },
+  pan: { ground: '#57584f', wall: '#42433a', roof: '#a9ab97', accent: '#dbd4ba', density: 0.22, hMin: 20, hMax: 52, kinds: ['tank', 'house', 'store'] },
+  grove: { ground: '#304634', wall: '#20301b', roof: '#587a4a', accent: '#78ac64', density: 0.29, hMin: 18, hMax: 42, kinds: ['cottage', 'cottage', 'glass'] },
+  cairn: { ground: '#3b3848', wall: '#292636', roof: '#6a6387', accent: '#948cb8', density: 0.26, hMin: 22, hMax: 60, kinds: ['house', 'house', 'rockhouse'] },
+  lowfield: { ground: '#46443a', wall: '#302e26', roof: '#8a856b', accent: '#aba374', density: 0.30, hMin: 18, hMax: 46, kinds: ['house', 'shed'] },
   heath: { ground: '#45443b', wall: '#4b4a40', roof: '#7a7660', accent: '#aaa374', density: 0.06, hMin: 12, hMax: 24, kinds: ['house', 'shrine'] },
 };
 
@@ -174,7 +174,7 @@ export const CAMERA = {
 
 /** How the world is generated. */
 export const GEN = {
-  cell: 116,
+  cell: 92,
   margin: 26,
   roadClear: 54,
   landmarkClear: 170,
